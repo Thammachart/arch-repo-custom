@@ -115,8 +115,14 @@ def main [] {
   }
 
   # --sign signs the database and its .files counterpart.
+  #
+  # `--new` is deliberately NOT used: it skips any package whose pkgname-pkgver
+  # is already in the database, leaving the old CSIZE/SHA256SUM in place. makepkg
+  # output is not byte-reproducible, so rebuilding the same pkgrel yields a
+  # different-sized archive; a stale CSIZE makes pacman abort the download with
+  # "Maximum file size exceeded". Refreshing the entry keeps db and asset in sync.
   (^env $"GNUPGHOME=($gpghome)" $"GPGKEY=($fpr)"
-    repo-add --new --remove --prevent-downgrade --sign
+    repo-add --remove --prevent-downgrade --sign
     ($staging | path join $"($repo_name).db.tar.gz") ...$pkgs)
 
   # pacman also fetches the extensionless <repo>.db / <repo>.files (and .sig).
