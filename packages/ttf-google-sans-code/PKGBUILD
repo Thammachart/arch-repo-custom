@@ -1,0 +1,16 @@
+# Maintainer: thammachart
+
+pkgname=ttf-google-sans-code
+pkgver=7.001
+pkgrel=1
+pkgdesc='Google Sans Code — monospace variable font family for code (Roman + Italic)'
+arch=('any')
+url='https://github.com/googlefonts/googlesans-code'
+license=('OFL-1.1')
+source=("GoogleSansCode-v${pkgver}.zip::${url}/releases/download/v${pkgver}/GoogleSansCode-v${pkgver}.zip")
+sha256sums=('eebba2a438882396e8530cad6d6cb80182b0afb6e9e0ad07b7340359a53ba2e9')
+
+package() {
+  install -Dm644 "${srcdir}"/*.ttf -t "${pkgdir}/usr/share/fonts/TTF"
+  install -Dm644 "${srcdir}/OFL.txt" "${pkgdir}/usr/share/licenses/${pkgname}/OFL.txt"
+}

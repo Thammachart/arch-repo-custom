@@ -1,0 +1,48 @@
+name: update
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    outputs:
+      packages: ${{ steps.check.outputs.packages }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Install tooling
+        run: pacman -Syu --noconfirm --needed git github-cli nushell pacman-contrib
+
+      - uses: actions/checkout@v7
+
+      - name: Trust workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Check upstreams
+        id: check
+        run: nu scripts/check-updates.nu
+
+      - name: Commit bumps
+        if: steps.check.outputs.packages != ''
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "chore: bump ${{ steps.check.outputs.packages }}"
+          git push
+
+  build:
+    needs: check
+    if: needs.check.outputs.packages != ''
+    uses: ./.github/workflows/build.yml
+    with:
+      packages: ${{ needs.check.outputs.packages }}
+    permissions:
+      contents: write
+    secrets: inherit

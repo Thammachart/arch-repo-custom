@@ -1,0 +1,5 @@
+out/
+src-cache/
+packages/*/src/
+packages/*/pkg/
+*.pkg.tar.zst

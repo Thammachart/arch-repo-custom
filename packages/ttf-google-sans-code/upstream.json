@@ -1,0 +1,5 @@
+{
+  "type": "github-release",
+  "repo": "googlefonts/googlesans-code",
+  "strip_prefix": "v"
+}

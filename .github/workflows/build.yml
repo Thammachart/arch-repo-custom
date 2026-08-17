@@ -1,0 +1,68 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/**'
+      - 'scripts/**'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: 'Space-separated package names (empty = all)'
+        required: false
+        default: ''
+  workflow_call:
+    inputs:
+      packages:
+        description: 'Space-separated package names (empty = all)'
+        type: string
+        required: false
+        default: ''
+
+concurrency:
+  group: repo-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    env:
+      REPO_NAME: ${{ vars.REPO_NAME || 'custom-arch-repo' }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Install tooling
+        run: pacman -Syu --noconfirm --needed git github-cli gnupg nushell pacman-contrib
+
+      - uses: actions/checkout@v7
+
+      - name: Trust workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Select packages
+        id: select
+        shell: nu {0}
+        run: |
+          let requested = ('${{ inputs.packages }}' | split row ' ' | where {|p| $p != "" })
+          let list = if ($requested | is-empty) {
+            ls packages | where type == dir | get name | path basename
+          } else {
+            $requested
+          }
+          print $"building: ($list | str join ' ')"
+          $"list=($list | str join ' ')\n" | save -a $env.GITHUB_OUTPUT
+
+      - name: Build
+        run: nu scripts/build.nu ${{ steps.select.outputs.list }}
+
+      - name: Publish to release
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: nu scripts/publish.nu
