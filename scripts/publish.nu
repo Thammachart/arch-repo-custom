@@ -146,6 +146,25 @@ def main [] {
     | append $aliases)
 
   ^gh release upload $tag ...$upload --clobber
+
+  # Record provenance without touching the `repo` tag itself: the tag exists
+  # only so gh has something to attach assets to, and retargeting it on every
+  # publish would fabricate a single-commit history for a release that can mix
+  # assets built from different commits (e.g. one package rebuilt, another
+  # untouched). Keep a short rolling log rather than unbounded appends —
+  # release bodies are capped by GitHub, and this only needs recent history.
+  let sha = ($env.GITHUB_SHA? | default "unknown")
+  let stamp = (date now | format date "%Y-%m-%dT%H:%M:%SZ")
+  let pkg_names = ($pkgs | each {|p| $p | path basename })
+  let entry = $"- ($stamp) ($sha) -> (($pkg_names | str join ', '))"
+  let current = (^gh release view $tag --json body --jq .body | complete)
+  let history = if $current.exit_code == 0 {
+    $current.stdout | str trim | lines | where {|l| $l | str starts-with "- " }
+  } else {
+    []
+  }
+  let notes = (($history | append $entry) | last 20 | str join "\n")
+  ^gh release edit $tag --notes $notes
   ^gpgconf --homedir $gpghome --kill all | complete | ignore
   rm -rf $staging
   print $"published: ($upload | each {|f| $f | path basename } | str join ' ')"
