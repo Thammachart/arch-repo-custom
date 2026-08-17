@@ -1,0 +1,21 @@
+# Maintainer: thammachart
+
+pkgname=ttf-0xproto
+pkgver=2.502
+pkgrel=1
+pkgdesc='0xProto — monospace font for source code, with and without ligatures'
+arch=('any')
+url='https://github.com/0xType/0xProto'
+license=('OFL-1.1')
+# The release asset spells the version with underscores: 2.502 -> 0xProto_2_502.zip
+_archive="0xProto_${pkgver//./_}.zip"
+source=("${_archive}::${url}/releases/download/${pkgver}/${_archive}")
+sha256sums=('402d046b6056111ae5b974892fe2d6d921c66a64681980ec81db051de05851e7')
+
+package() {
+  # Ship the 0xProto TTFs only: ligature and No-Ligatures cuts. The bundled
+  # ZxProto family and the OTF/WOFF2 duplicates are left out.
+  install -Dm644 "${srcdir}"/fonts/0xProto-*.ttf -t "${pkgdir}/usr/share/fonts/TTF"
+  install -Dm644 "${srcdir}"/fonts/No-Ligatures/0xProto-*-NL.ttf -t "${pkgdir}/usr/share/fonts/TTF"
+  install -Dm644 "${srcdir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}
