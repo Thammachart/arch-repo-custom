@@ -49,11 +49,12 @@ def gpg-setup [home: path] {
 }
 
 def main [] {
-  let repo_name = ($env.REPO_NAME? | default "")
+  let repo_name = ($env.REPO_NAME? | default "" | str trim)
   if ($repo_name | is-empty) {
     print -e "REPO_NAME is required"
     exit 1
   }
+  print $"repository: ($repo_name)"
   let tag = ($env.RELEASE_TAG? | default "repo")
   let outdir = ($repo_root | path join out)
 

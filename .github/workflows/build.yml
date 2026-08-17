@@ -34,7 +34,6 @@ jobs:
     container:
       image: archlinux:base-devel
     env:
-      REPO_NAME: ${{ vars.REPO_NAME || 'custom-arch-repo' }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Install tooling
@@ -44,6 +43,17 @@ jobs:
 
       - name: Trust workspace
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Resolve REPO_NAME
+        run: |
+          # The pacman database name (db assets are <REPO_NAME>.db.tar.gz).
+          # Defaults to this repository's name; set a REPO_NAME repository
+          # variable to decouple the database name from the repository name.
+          # GITHUB_REPOSITORY is always "owner/name", for every event type.
+          name="${REPO_NAME:-${GITHUB_REPOSITORY#*/}}"
+          echo "REPO_NAME=${name}" >>"$GITHUB_ENV"
+        env:
+          REPO_NAME: ${{ vars.REPO_NAME }}
 
       - name: Select packages
         id: select

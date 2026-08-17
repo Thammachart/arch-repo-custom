@@ -1,4 +1,4 @@
-# custom-arch-repo
+# arch-repo-custom
 
 A personal pacman repository built and published entirely on GitHub:
 Actions builds packages in an `archlinux:base-devel` container, and a single
@@ -11,8 +11,8 @@ Packages and the database are GPG-signed, so the public key must be trusted once
 per machine:
 
 ```sh
-curl -fsSLO https://github.com/<owner>/custom-arch-repo/releases/download/repo/custom-arch-repo.pub
-sudo pacman-key --add custom-arch-repo.pub
+curl -fsSLO https://github.com/<owner>/arch-repo-custom/releases/download/repo/arch-repo-custom.pub
+sudo pacman-key --add arch-repo-custom.pub
 sudo pacman-key --lsign-key <FINGERPRINT>
 ```
 
@@ -22,9 +22,9 @@ untrusted and `SigLevel = Required` will still refuse the packages.
 Then append to `/etc/pacman.conf`:
 
 ```ini
-[custom-arch-repo]
+[arch-repo-custom]
 SigLevel = Required
-Server = https://github.com/<owner>/custom-arch-repo/releases/download/repo
+Server = https://github.com/<owner>/arch-repo-custom/releases/download/repo
 ```
 
 And install: `sudo pacman -Sy ttf-google-sans-code`.
@@ -52,12 +52,12 @@ And install: `sudo pacman -Sy ttf-google-sans-code`.
    `build` workflow once before this step, or create the release yourself:
 
    ```sh
-   gh release create repo --title "custom-arch-repo pacman repository" \
+   gh release create repo --title "arch-repo-custom pacman repository" \
      --notes "Rolling release holding built packages and the pacman database." \
      --latest=false            # skip if the build workflow already ran
 
-   gpg --armor --export <FINGERPRINT> > custom-arch-repo.pub
-   gh release upload repo custom-arch-repo.pub --clobber
+   gpg --armor --export <FINGERPRINT> > arch-repo-custom.pub
+   gh release upload repo arch-repo-custom.pub --clobber
    ```
 
    `gh release create` requires the repository to exist on GitHub and creates a
@@ -72,7 +72,7 @@ run rather than re-signing hostile content with your key. `repo-add --verify` is
 deliberately unused — it invokes one-argument `gpg --verify <sig>`, which fails
 to locate the signed file.
 
-`custom-arch-repo.pub` is the only asset CI never touches. If you rotate the
+`arch-repo-custom.pub` is the only asset CI never touches. If you rotate the
 signing key, re-run step 3 to replace it, otherwise consumers keep trusting the
 old key and new packages fail verification.
 
@@ -111,7 +111,7 @@ script is nushell, so `nushell`, `gnupg` (signing) and `pacman-contrib`
 only; the build step never sees the key.
 
 Optional repository variable `REPO_NAME` overrides the database name
-(default `custom-arch-repo`); it must match the `[section]` in `pacman.conf`.
+(default `arch-repo-custom`); it must match the `[section]` in `pacman.conf`.
 
 ## Building locally
 
@@ -130,9 +130,9 @@ checks packaging only — signing is exercised by `publish.nu`, which needs a ke
 ```sh
 docker run --rm -v "$PWD"/out:/pkgs:ro archlinux:base-devel bash -c '
   mkdir -p /rel && cp /pkgs/*.zst /rel && cd /rel
-  repo-add --new custom-arch-repo.db.tar.gz ./*.pkg.tar.zst
-  for n in db files; do cp custom-arch-repo.$n.tar.gz custom-arch-repo.$n; done
-  printf "\n[custom-arch-repo]\nSigLevel = Never\nServer = file:///rel\n" >> /etc/pacman.conf
+  repo-add arch-repo-custom.db.tar.gz ./*.pkg.tar.zst
+  for n in db files; do cp arch-repo-custom.$n.tar.gz arch-repo-custom.$n; done
+  printf "\n[arch-repo-custom]\nSigLevel = Never\nServer = file:///rel\n" >> /etc/pacman.conf
   pacman -Sy --noconfirm && pacman -S --noconfirm ttf-google-sans-code'
 ```
 
@@ -141,3 +141,4 @@ docker run --rm -v "$PWD"/out:/pkgs:ro archlinux:base-devel bash -c '
 | Package | Upstream |
 | --- | --- |
 | `ttf-google-sans-code` | [googlefonts/googlesans-code](https://github.com/googlefonts/googlesans-code) |
+| `ttf-0xproto` | [0xType/0xProto](https://github.com/0xType/0xProto) |
