@@ -47,13 +47,21 @@ And install: `sudo pacman -Sy ttf-google-sans-code`.
 
    `GPG_PASSPHRASE` is optional and only needed if the key has one.
 
-3. Publish the public half so consumers can import it, then upload it once to
-   the `repo` release:
+3. Publish the public half so consumers can import it. The `repo` release must
+   exist first — CI creates it on its first successful run, so either run the
+   `build` workflow once before this step, or create the release yourself:
 
    ```sh
+   gh release create repo --title "custom-arch-repo pacman repository" \
+     --notes "Rolling release holding built packages and the pacman database." \
+     --latest=false            # skip if the build workflow already ran
+
    gpg --armor --export <FINGERPRINT> > custom-arch-repo.pub
    gh release upload repo custom-arch-repo.pub --clobber
    ```
+
+   `gh release create` requires the repository to exist on GitHub and creates a
+   git tag named `repo` on the default branch.
 
 `publish.nu` imports the key into a throwaway `GNUPGHOME` inside its staging
 directory, detached-signs every new package, and runs `repo-add --sign` so the
@@ -63,6 +71,10 @@ two-argument `gpg --verify <sig> <file>`; a missing or bad signature aborts the
 run rather than re-signing hostile content with your key. `repo-add --verify` is
 deliberately unused — it invokes one-argument `gpg --verify <sig>`, which fails
 to locate the signed file.
+
+`custom-arch-repo.pub` is the only asset CI never touches. If you rotate the
+signing key, re-run step 3 to replace it, otherwise consumers keep trusting the
+old key and new packages fail verification.
 
 ## Layout
 
