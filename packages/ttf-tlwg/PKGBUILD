@@ -22,6 +22,5 @@ sha256sums=('e1afa592660a48234051a8c6b54aff36b85db8da0299878ed4d1668a2bda3c57'
 package() {
   cd "ttf-tlwg-${pkgver}"
   install -Dm644 ./*.ttf -t "${pkgdir}/usr/share/fonts/TTF"
-  install -Dm644 fontconfig/conf.avail/*.conf -t "${pkgdir}/etc/fonts/conf.avail"
   install -Dm644 "${srcdir}/COPYING-${pkgver}" "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
 }
