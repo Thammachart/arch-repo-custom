@@ -142,3 +142,4 @@ docker run --rm -v "$PWD"/out:/pkgs:ro archlinux:base-devel bash -c '
 | --- | --- |
 | `ttf-google-sans-code` | [googlefonts/googlesans-code](https://github.com/googlefonts/googlesans-code) |
 | `ttf-0xproto` | [0xType/0xProto](https://github.com/0xType/0xProto) |
+| `ttf-tlwg` | [tlwg/fonts-tlwg](https://github.com/tlwg/fonts-tlwg) |

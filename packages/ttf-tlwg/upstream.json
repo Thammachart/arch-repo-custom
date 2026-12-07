@@ -1,0 +1,5 @@
+{
+  "type": "github-release",
+  "repo": "tlwg/fonts-tlwg",
+  "strip_prefix": "v"
+}

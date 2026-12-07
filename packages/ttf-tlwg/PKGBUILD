@@ -1,0 +1,27 @@
+# Maintainer: thammachart
+# Based on the PKGBUILD by Frederik Schwan <freswa at archlinux dot org>
+# and Gaetan Bisson <bisson@archlinux.org>
+
+pkgname=ttf-tlwg
+pkgver=0.7.4
+pkgrel=1
+pkgdesc='Collection of scalable Thai fonts'
+arch=('any')
+url='https://github.com/tlwg/fonts-tlwg'
+license=('GPL' 'custom')
+# Installs the same files as fonts-tlwg, so the two cannot coexist.
+conflicts=('fonts-tlwg')
+provides=('fonts-tlwg')
+# Upstream's prebuilt TTF release, so no fontforge build step is needed.
+# It does not include COPYING, so that is fetched from the same tag.
+source=("${url}/releases/download/v${pkgver}/ttf-tlwg-${pkgver}.tar.xz"
+        "COPYING-${pkgver}::https://raw.githubusercontent.com/tlwg/fonts-tlwg/v${pkgver}/COPYING")
+sha256sums=('e1afa592660a48234051a8c6b54aff36b85db8da0299878ed4d1668a2bda3c57'
+            '87404cd84fa22bb13e30142dc81d9d2e1f1320799dfb3750140470c2b74c220d')
+
+package() {
+  cd "ttf-tlwg-${pkgver}"
+  install -Dm644 ./*.ttf -t "${pkgdir}/usr/share/fonts/TTF"
+  install -Dm644 fontconfig/conf.avail/*.conf -t "${pkgdir}/etc/fonts/conf.avail"
+  install -Dm644 "${srcdir}/COPYING-${pkgver}" "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
+}
